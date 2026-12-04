@@ -5,8 +5,11 @@ import android.content.Intent
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasAnySibling
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -88,10 +91,10 @@ class EndToEndTest {
         composeRule.onNodeWithText("Coffee Name").performTextInput("Evening Roast")
         composeRule.onNodeWithText("Save").performClick()
         composeRule.waitForText("Evening Roast")
-        composeRule.onNodeWithText("Open").performClick()
+        composeRule.onNode(hasText("Open") and hasClickAction()).performClick()
         composeRule.waitForText("State: OPEN")
-        composeRule.onNodeWithText("Finish").performClick()
-        composeRule.onNodeWithText("Finish").performClick()
+        composeRule.onNode(hasText("Finish") and hasClickAction()).performClick()
+        composeRule.onNode(hasText("Finish") and hasAnyAncestor(isDialog())).performClick()
         composeRule.waitForText("Finished Bags (1)")
     }
 
