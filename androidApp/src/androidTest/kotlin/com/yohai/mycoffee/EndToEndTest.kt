@@ -2,7 +2,6 @@ package com.yohai.mycoffee
 
 import android.content.Context
 import android.content.Intent
-import android.view.inputmethod.InputMethodManager
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -23,10 +22,13 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.printToString
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.espresso.Espresso.closeSoftKeyboard
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Rule
@@ -170,19 +172,26 @@ class EndToEndTest {
     }
 
     private fun ComposeTestRule.waitForNode(matcher: SemanticsMatcher) {
-        waitUntil(30_000) { onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty() }
+        try {
+            waitUntil(30_000) { onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty() }
+        } catch (error: androidx.compose.ui.test.ComposeTimeoutException) {
+            println("E2E_NODE_TIMEOUT $matcher\n" + onRoot().printToString(maxDepth = 16))
+            throw error
+        }
     }
 
     private fun hideKeyboard() {
-        composeRule.activityRule.scenario.onActivity { activity ->
-            val inputMethodManager = activity.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-            inputMethodManager.hideSoftInputFromWindow(activity.window.decorView.windowToken, 0)
-        }
+        closeSoftKeyboard()
         composeRule.waitForIdle()
     }
 
     private fun ComposeTestRule.waitForText(text: String) {
-        waitUntil(30_000) { onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
+        try {
+            waitUntil(30_000) { onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
+        } catch (error: androidx.compose.ui.test.ComposeTimeoutException) {
+            println("E2E_TEXT_TIMEOUT $text\n" + onRoot().printToString(maxDepth = 16))
+            throw error
+        }
         onNodeWithText(text).assertIsDisplayed()
     }
 
