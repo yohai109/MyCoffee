@@ -2,12 +2,15 @@ package com.yohai.mycoffee
 
 import android.content.Context
 import android.content.Intent
+import android.view.inputmethod.InputMethodManager
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasAnySibling
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isNotSelected
@@ -102,14 +105,18 @@ class EndToEndTest {
         composeRule.onNodeWithText("Roaster").performTextInput("Local Roaster")
         composeRule.onNodeWithText("Roast Date").performClick()
         composeRule.onNodeWithText("OK").performClick()
+        hideKeyboard()
         composeRule.onNodeWithText("Add").performClick()
-        composeRule.waitForText("Morning Roast")
+        composeRule.waitForNode(hasContentDescription("Edit"))
+        composeRule.onNodeWithText("Morning Roast").assertIsDisplayed()
 
         composeRule.onAllNodesWithContentDescription("Edit").onFirst().performClick()
         composeRule.onNodeWithText("Coffee Name").performTextClearance()
         composeRule.onNodeWithText("Coffee Name").performTextInput("Evening Roast")
+        hideKeyboard()
         composeRule.onNodeWithText("Save").performClick()
-        composeRule.waitForText("Evening Roast")
+        composeRule.waitForNode(hasText("Open") and hasClickAction())
+        composeRule.onNodeWithText("Evening Roast").assertIsDisplayed()
         composeRule.onNode(hasText("Open") and hasClickAction()).performClick()
         composeRule.waitForText("State: OPEN")
         composeRule.onNode(hasText("Finish") and hasClickAction()).performClick()
@@ -154,11 +161,24 @@ class EndToEndTest {
         composeRule.waitForText("Brew timer")
         composeRule.onNodeWithText("Seconds").performTextClearance()
         composeRule.onNodeWithText("Seconds").performTextInput("60")
+        hideKeyboard()
         composeRule.onNodeWithText("Start").performClick()
         composeRule.waitForText("Stop")
         composeRule.onNodeWithText("Stop").performClick()
         composeRule.onNodeWithText("Reset").performClick()
         composeRule.waitForText("Start")
+    }
+
+    private fun ComposeTestRule.waitForNode(matcher: SemanticsMatcher) {
+        waitUntil(30_000) { onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    private fun hideKeyboard() {
+        composeRule.activityRule.scenario.onActivity { activity ->
+            val inputMethodManager = activity.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+            inputMethodManager.hideSoftInputFromWindow(activity.window.decorView.windowToken, 0)
+        }
+        composeRule.waitForIdle()
     }
 
     private fun ComposeTestRule.waitForText(text: String) {
