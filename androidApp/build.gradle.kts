@@ -1,6 +1,56 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.composeCompiler)
+}
+
+val keystorePropertiesFile = rootProject.file("keystore.properties")
+val keystoreProperties =
+    Properties().apply {
+        if (keystorePropertiesFile.isFile) {
+            keystorePropertiesFile.inputStream().use(::load)
+        }
+    }
+
+fun releaseSigningValue(
+    propertyName: String,
+    environmentVariable: String,
+): String? = keystoreProperties.getProperty(propertyName)?.takeIf { it.isNotBlank() }
+    ?: System.getenv(environmentVariable)?.takeIf { it.isNotBlank() }
+
+val releaseSigningValues =
+    mapOf(
+        "storeFile" to releaseSigningValue("storeFile", "ANDROID_KEYSTORE_PATH"),
+        "storePassword" to releaseSigningValue("storePassword", "ANDROID_KEYSTORE_PASSWORD"),
+        "keyAlias" to releaseSigningValue("keyAlias", "ANDROID_KEY_ALIAS"),
+        "keyPassword" to releaseSigningValue("keyPassword", "ANDROID_KEY_PASSWORD"),
+    )
+val missingReleaseSigningValues = releaseSigningValues.filterValues { it == null }.keys
+val releaseKeystoreFile = releaseSigningValues["storeFile"]?.let(rootProject::file)
+val releaseSigningError =
+    when {
+        missingReleaseSigningValues.isNotEmpty() ->
+            "Release signing is not configured. Missing: ${missingReleaseSigningValues.joinToString(", ")}. " +
+                "Add them to keystore.properties (git-ignored) or set ANDROID_KEYSTORE_PATH, " +
+                "ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD."
+        releaseKeystoreFile?.isFile != true ->
+            "Release keystore not found at '${releaseKeystoreFile?.path}'. " +
+                "Set storeFile in keystore.properties or ANDROID_KEYSTORE_PATH to an existing keystore."
+        else -> null
+    }
+
+val validateReleaseSigning by tasks.registering {
+    group = "verification"
+    description = "Fails when release signing material is missing."
+    val signingError = releaseSigningError
+    doLast {
+        signingError?.let { throw GradleException(it) }
+    }
+}
+
+tasks.matching { it.name == "bundleRelease" || it.name == "assembleRelease" }.configureEach {
+    dependsOn(validateReleaseSigning)
 }
 
 android {
@@ -28,9 +78,22 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
+    signingConfigs {
+        if (releaseSigningError == null) {
+            create("release") {
+                storeFile = releaseKeystoreFile
+                storePassword = releaseSigningValues.getValue("storePassword")
+                keyAlias = releaseSigningValues.getValue("keyAlias")
+                keyPassword = releaseSigningValues.getValue("keyPassword")
+            }
+        }
+    }
     buildTypes {
         getByName("release") {
             isMinifyEnabled = false
+            if (releaseSigningError == null) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
     compileOptions {

@@ -31,6 +31,35 @@ in your IDE’s toolbar or build it directly from the terminal:
   .\gradlew.bat :composeApp:assembleDebug
   ```
 
+### Build and Sign a Release App Bundle
+
+Google Play requires Android App Bundles. Release signing material is never
+committed; provide it in a git-ignored `keystore.properties` at the repository
+root:
+
+```properties
+storeFile=/absolute/path/to/upload-keystore.jks
+storePassword=...
+keyAlias=...
+keyPassword=...
+```
+
+Alternatively set the `ANDROID_KEYSTORE_PATH`, `ANDROID_KEYSTORE_PASSWORD`,
+`ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD` environment variables. When
+both are present, `keystore.properties` wins. Relative `storeFile` paths in
+`keystore.properties` resolve from the repository root.
+
+Build the signed bundle with one command:
+
+```shell
+./gradlew :androidApp:bundleRelease
+```
+
+The bundle is written to
+`androidApp/build/outputs/bundle/release/androidApp-release.aab`. Without
+signing material the release build fails with a clear message; debug builds
+are unaffected.
+
 ### Build and Run Desktop (JVM) Application
 
 To build and run the development version of the desktop app, use the run configuration from the run widget
