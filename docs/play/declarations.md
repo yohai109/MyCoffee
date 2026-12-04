@@ -21,7 +21,8 @@ privacy policy is in [`../privacy-policy.md`](../privacy-policy.md).
 - The brew timer runs in a local foreground service and posts local
   notifications. Its timer state and notification text do not leave the device.
 - The Android app has no network client. The separate `server` module is not
-  packaged in or called by the Android app. The in-app privacy policy button
+  packaged in or called by the Android app; exposing a REST API in that module
+  does not change the app's offline behavior. The in-app privacy policy button
   hands a fixed URL to the platform browser; the app does not fetch it.
 - The app has no accounts, login, ads or ad SDK, analytics, crash reporting,
   tracking, in-app purchases, or social/UGC sharing.

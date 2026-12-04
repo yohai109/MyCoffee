@@ -21,5 +21,8 @@ keystore.properties
 **/xcshareddata/WorkspaceSettings.xcsettings
 node_modules/
 
+# Local server data
+coffee-server.db*
+
 # dev-3.0 local config
 .dev3/config.local.json

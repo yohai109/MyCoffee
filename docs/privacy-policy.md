@@ -47,7 +47,9 @@ but Android will not show the running or completion notifications.
 MyCoffee does not send your coffee, brew, recipe, or settings data to a server
 operated by the developer or to any third party. The Android app does not
 request the Android `INTERNET` permission, and it does not use the project's
-separate server module. The app has no user accounts and no cloud sync service.
+separate server module. The repository also contains a separate, self-hosted
+server module, but the app does not connect to it or configure it. The app has
+no user accounts and no cloud sync service.
 
 ## Android backups
 

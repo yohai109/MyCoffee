@@ -1,20 +1,24 @@
 package com.yohai.mycoffee
 
-import io.ktor.client.request.*
-import io.ktor.client.statement.*
-import io.ktor.http.*
-import io.ktor.server.testing.*
-import kotlin.test.*
+import io.ktor.client.request.get
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.HttpStatusCode
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 class ApplicationTest {
 
     @Test
-    fun testRoot() = testApplication {
-        application {
-            module()
+    fun testRoot() {
+        val databaseDir = newTempDir()
+        try {
+            apiTest(databaseDir) {
+                val response = client.get("/")
+                assertEquals(HttpStatusCode.OK, response.status)
+                assertEquals("Ktor: ${Greeting().greet()}", response.bodyAsText())
+            }
+        } finally {
+            databaseDir.deleteRecursively()
         }
-        val response = client.get("/")
-        assertEquals(HttpStatusCode.OK, response.status)
-        assertEquals("Ktor: ${Greeting().greet()}", response.bodyAsText())
     }
 }
