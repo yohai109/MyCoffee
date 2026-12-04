@@ -84,6 +84,10 @@ The bundle is written to
 signing material the release build fails with a clear message; debug builds
 are unaffected.
 
+Native libraries must satisfy Play's 16 KB page-size requirement. See
+[`docs/play/16kb-page-size.md`](docs/play/16kb-page-size.md) for the verified
+result and the CI check.
+
 #### Cutting a versioned release
 
 1. Tag the commit and push the tag: `git tag -a v1.2.3 -m "MyCoffee 1.2.3"` then
