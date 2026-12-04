@@ -28,7 +28,6 @@ import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.printToString
 import androidx.test.core.app.ApplicationProvider
-import androidx.test.espresso.Espresso.closeSoftKeyboard
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Rule
@@ -107,7 +106,6 @@ class EndToEndTest {
         composeRule.onNodeWithText("Roaster").performTextInput("Local Roaster")
         composeRule.onNodeWithText("Roast Date").performClick()
         composeRule.onNodeWithText("OK").performClick()
-        hideKeyboard()
         composeRule.onNodeWithText("Add").performClick()
         composeRule.waitForNode(hasContentDescription("Edit"))
         composeRule.onNodeWithText("Morning Roast").assertIsDisplayed()
@@ -115,7 +113,6 @@ class EndToEndTest {
         composeRule.onAllNodesWithContentDescription("Edit").onFirst().performClick()
         composeRule.onNodeWithText("Coffee Name").performTextClearance()
         composeRule.onNodeWithText("Coffee Name").performTextInput("Evening Roast")
-        hideKeyboard()
         composeRule.onNodeWithText("Save").performClick()
         composeRule.waitForNode(hasText("Open") and hasClickAction())
         composeRule.onNodeWithText("Evening Roast").assertIsDisplayed()
@@ -163,7 +160,6 @@ class EndToEndTest {
         composeRule.waitForText("Brew timer")
         composeRule.onNodeWithText("Seconds").performTextClearance()
         composeRule.onNodeWithText("Seconds").performTextInput("60")
-        hideKeyboard()
         composeRule.onNodeWithText("Start").performClick()
         composeRule.waitForText("Stop")
         composeRule.onNodeWithText("Stop").performClick()
@@ -186,11 +182,6 @@ class EndToEndTest {
         repeat(roots.fetchSemanticsNodes().size) { index ->
             println(roots[index].printToString(maxDepth = 16))
         }
-    }
-
-    private fun hideKeyboard() {
-        closeSoftKeyboard()
-        composeRule.waitForIdle()
     }
 
     private fun ComposeTestRule.waitForText(text: String) {
