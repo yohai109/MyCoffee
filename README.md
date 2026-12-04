@@ -31,6 +31,71 @@ in your IDE’s toolbar or build it directly from the terminal:
   .\gradlew.bat :composeApp:assembleDebug
   ```
 
+### Build and Sign a Release App Bundle
+
+Google Play requires Android App Bundles. Release signing material is never
+committed; provide it in a git-ignored `keystore.properties` at the repository
+root:
+
+```properties
+storeFile=/absolute/path/to/upload-keystore.jks
+storePassword=...
+keyAlias=...
+keyPassword=...
+```
+
+Alternatively set the `ANDROID_KEYSTORE_PATH`, `ANDROID_KEYSTORE_PASSWORD`,
+`ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD` environment variables. When
+both are present, `keystore.properties` wins. Relative `storeFile` paths in
+`keystore.properties` resolve from the repository root.
+
+#### App versioning
+
+`versionCode` and `versionName` are no longer edited by hand:
+
+- `versionCode` uses `GITHUB_RUN_NUMBER` in GitHub Actions, so every CI run
+  gets a higher value. Local builds fall back to the commit count
+  (`git rev-list --count HEAD`). Override with `-PversionCode=123`.
+- `versionName` uses `-PversionName=1.2.3` (or the `VERSION_NAME` environment
+  variable), then an exact `vX.Y.Z` tag on `HEAD`, then `0.0.0-dev`.
+
+Both values are embedded in the APK/AAB manifest and can be checked after a
+build:
+
+```shell
+# Debug APK (same versioning logic)
+./gradlew :androidApp:assembleDebug
+aapt dump badging androidApp/build/outputs/apk/debug/androidApp-debug.apk | head -1
+
+# Release AAB (bundletool: https://github.com/google/bundletool/releases)
+java -jar bundletool.jar dump manifest \
+  --bundle androidApp/build/outputs/bundle/release/androidApp-release.aab |
+  grep -oE 'versionCode="[^"]*"|versionName="[^"]*"'
+```
+
+Build the signed bundle with one command:
+
+```shell
+./gradlew :androidApp:bundleRelease
+```
+
+The bundle is written to
+`androidApp/build/outputs/bundle/release/androidApp-release.aab`. Without
+signing material the release build fails with a clear message; debug builds
+are unaffected.
+
+#### Cutting a versioned release
+
+1. Tag the commit and push the tag: `git tag -a v1.2.3 -m "MyCoffee 1.2.3"` then
+   `git push origin v1.2.3`.
+2. Run the `CI` workflow from the Actions tab with `version_name` set to
+   `1.2.3` (or set the repository variable `VERSION_NAME`). The release job
+   also runs automatically on every `master` push; without a tag or property
+   those builds are named `0.0.0-dev`.
+3. Download the `release-aab` artifact from the workflow run for Play Console.
+   Each run has a new, higher `versionCode`; confirm the values in the run log
+   or with the commands above.
+
 ### Build and Run Desktop (JVM) Application
 
 To build and run the development version of the desktop app, use the run configuration from the run widget

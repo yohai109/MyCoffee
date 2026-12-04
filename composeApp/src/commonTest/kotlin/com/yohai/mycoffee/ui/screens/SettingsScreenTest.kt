@@ -66,4 +66,15 @@ class SettingsScreenTest : com.yohai.mycoffee.BaseTest() {
         onNodeWithText("0.63").assertIsDisplayed()
         onNodeWithText("1.27").assertIsDisplayed()
     }
+
+    @OptIn(ExperimentalTestApi::class)
+    @Test
+    fun settingsScreenDisplaysPrivacyPolicyLink() = runComposeUiTest {
+        setContent {
+            SettingsScreen()
+        }
+
+        onNodeWithText("Privacy").performScrollTo().assertIsDisplayed()
+        onNodeWithText("Privacy policy").performScrollTo().assertIsDisplayed().assertHasClickAction()
+    }
 }

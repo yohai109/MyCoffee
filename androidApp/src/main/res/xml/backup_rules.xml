@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <!-- The Room database also stores settings, so it is the only app data to back up. -->
+    <include domain="database" path="." />
+</full-backup-content>

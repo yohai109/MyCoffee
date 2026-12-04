@@ -5,6 +5,12 @@ on:
     branches: [master]
   pull_request:
     branches: [master]
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: 'Version name to embed (e.g. 1.2.3). Defaults to an exact v* tag, then 0.0.0-dev.'
+        required: false
+        type: string
 
 jobs:
   test:
@@ -59,7 +65,7 @@ jobs:
           path: '**/build/test-results/*/*.xml'
           reporter: java-junit
   release:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/master')
     needs: test
     runs-on: ubuntu-latest
     env:
@@ -72,6 +78,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -87,9 +95,6 @@ jobs:
         with:
           cache-read-only: false
 
-      - name: Build release APK
-        run: ./gradlew :androidApp:assembleRelease
-
       - name: Validate signing secrets
         env:
           ANDROID_SIGNING_KEY: ${{ secrets.ANDROID_SIGNING_KEY }}
@@ -97,27 +102,45 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          missing=0
           for secret_name in ANDROID_SIGNING_KEY ANDROID_KEY_ALIAS ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_PASSWORD; do
             if [ -z "${!secret_name}" ]; then
-              echo "::error::Missing required secret: ${secret_name}"
-              exit 1
+              echo "::error::Missing required repository secret: ${secret_name}. Add base64-encoded upload keystore as ANDROID_SIGNING_KEY and its alias/passwords under Settings > Secrets and variables > Actions."
+              missing=1
             fi
           done
+          exit "$missing"
 
-      - name: Sign release APK
-        id: sign_release
-        uses: r0adkll/sign-android-release@v1
+      - name: Decode signing keystore
+        env:
+          ANDROID_SIGNING_KEY: ${{ secrets.ANDROID_SIGNING_KEY }}
+        run: |
+          echo "$ANDROID_SIGNING_KEY" | base64 --decode > "$RUNNER_TEMP/release.keystore"
+          if [ ! -s "$RUNNER_TEMP/release.keystore" ]; then
+            echo "::error::ANDROID_SIGNING_KEY did not decode to a non-empty keystore. Store the upload keystore as a base64 string."
+            exit 1
+          fi
+
+      - name: Build release AAB
+        env:
+          VERSION_NAME: ${{ inputs.version_name || vars.VERSION_NAME }}
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/release.keystore
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: ./gradlew :androidApp:bundleRelease
+
+      - name: Upload release AAB
+        uses: actions/upload-artifact@v6
         with:
-          releaseDirectory: composeApp/build/outputs/apk/release
-          signingKeyBase64: ${{ secrets.ANDROID_SIGNING_KEY }}
-          alias: ${{ secrets.ANDROID_KEY_ALIAS }}
-          keyStorePassword: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          keyPassword: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          name: release-aab
+          path: androidApp/build/outputs/bundle/release/androidApp-release.aab
+          if-no-files-found: error
 
-      - name: Create GitHub release and upload signed APK
+      - name: Create GitHub release and upload AAB
         uses: softprops/action-gh-release@v2
         with:
           tag_name: release-${{ github.sha }}
           name: Release ${{ github.run_number }}
           generate_release_notes: true
-          files: ${{ steps.sign_release.outputs.signedReleaseFile }}
+          files: androidApp/build/outputs/bundle/release/androidApp-release.aab

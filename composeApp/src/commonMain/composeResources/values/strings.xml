@@ -107,6 +107,8 @@
     <string name="default_brew_method">Default Brew Method</string>
     <string name="method">Method</string>
     <string name="default_brew_recipe">Default Brew Recipe</string>
+    <string name="privacy">Privacy</string>
+    <string name="privacy_policy">Privacy policy</string>
     <string name="search_recipes">Search recipes</string>
     <string name="new_recipe">New recipe</string>
     <string name="copy">Copy</string>
