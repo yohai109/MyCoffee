@@ -39,12 +39,14 @@ separate server module. The app has no user accounts and no cloud sync service.
 
 ## Android backups
 
-The Android app declares `android:allowBackup="true"`. If Android backup is
-enabled on your device and in your Google account, Android may include
-MyCoffee's local database and settings in a system backup. That backup may be
-stored by Google as part of Android Auto Backup and is governed by Google's
-terms and your backup settings. The developer does not control, receive, or
-access that backup.
+The Android app declares `android:allowBackup="true"`. Its backup rules include
+only the app's local database, which holds your coffee, brew, recipe, and
+settings data. If Android backup is enabled on your device and in your Google
+account, Android may include that database in a system backup and restore it
+through Android Auto Backup. Android may also transfer it directly to a new
+device during device-to-device setup. Cloud backups may be stored by Google as
+part of Android Auto Backup and are governed by Google's terms and your backup
+settings. The developer does not control, receive, or access those backups.
 
 You can prevent Android from backing up MyCoffee's data by turning off Android
 backup for your device, or for MyCoffee specifically if your device offers that
