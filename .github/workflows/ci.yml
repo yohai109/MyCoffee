@@ -65,6 +65,60 @@ jobs:
           path: '**/build/test-results/*/*.xml'
           reporter: java-junit
 
+  android-16kb:
+    runs-on: ubuntu-latest
+    env:
+      GIT_CONFIG_COUNT: 1
+      GIT_CONFIG_KEY_0: init.defaultBranch
+      GIT_CONFIG_VALUE_0: master
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Cache Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/master' }}
+
+      - name: Self-test 16 KB alignment checker
+        run: ./scripts/check-16kb-alignment.sh --self-test
+
+      - name: Create ephemeral test signing key
+        run: |
+          keytool -genkeypair \
+            -keystore "$RUNNER_TEMP/validation.keystore" \
+            -storepass validation-only \
+            -keypass validation-only \
+            -alias validation-only \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 1 \
+            -dname "CN=16KB Validation, O=MyCoffee, C=US"
+
+      - name: Build release artifacts with ephemeral test signing
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/validation.keystore
+          ANDROID_KEYSTORE_PASSWORD: validation-only
+          ANDROID_KEY_ALIAS: validation-only
+          ANDROID_KEY_PASSWORD: validation-only
+        run: ./gradlew :androidApp:bundleRelease :androidApp:assembleRelease
+
+      - name: Verify 16 KB page-size alignment
+        run: |
+          ./scripts/check-16kb-alignment.sh \
+            androidApp/build/outputs/bundle/release/androidApp-release.aab \
+            androidApp/build/outputs/apk/release/androidApp-release.apk
+
   android-e2e:
     runs-on: ubuntu-latest
     env:
