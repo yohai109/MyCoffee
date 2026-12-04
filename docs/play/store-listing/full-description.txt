@@ -16,6 +16,7 @@ RECIPES AND TIMER
 • Save recipes with method, dose, yield, water temperature, brew time, and notes.
 • Search, copy, edit, or delete recipes.
 • Use the built-in brew timer with common method presets or a custom duration.
+• Keep the timer running in the background with a local notification when it finishes.
 
 MADE FOR YOUR ROUTINE
 • Switch between grams and ounces, set a default bag size, and choose default brew method and recipe values.

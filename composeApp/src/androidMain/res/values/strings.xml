@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="timer_notification_active_channel">Brew timer</string>
+    <string name="timer_notification_complete_channel">Brew timer alerts</string>
+    <string name="timer_notification_active_title">Brew timer running</string>
+    <string name="timer_notification_remaining">%1$s left</string>
+    <string name="timer_notification_complete_title">Brew complete</string>
+    <string name="timer_notification_complete_text">Your timer has finished.</string>
+</resources>
