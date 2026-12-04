@@ -18,7 +18,9 @@ requires Play Console access.
   transmitted.
 - The app's data lives in a local Room database in the `shared` module. No app
   code calls a network API, and the separate `server` module is not packaged in
-  or called by the Android app.
+  or called by the Android app. The `server` module exposing a REST API does not
+  change this: the Android app has no HTTP client, no server URL, no sync setting,
+  and no `INTERNET` permission, so it remains offline and unconnected.
 - The app has no accounts, ads, analytics, crash reporting, tracking, or
   third-party sharing SDKs.
 - `android:allowBackup="true"` is intentional. `backup_rules.xml` and
@@ -81,10 +83,11 @@ that:
 - changes the backup rules or `android:allowBackup`; or
 - adds a new type of user data.
 
-For cloud sync #60 specifically, the form must declare the data collected, its
-purposes, encryption in transit, and the deletion-request mechanism, and the
-privacy policy and any required prominent disclosure must be updated before
-release.
+For cloud sync #60 specifically, the backend API can exist without changing the
+answers above while the Android app remains offline. The form must declare the
+data collected, its purposes, encryption in transit, and the deletion-request
+mechanism only when app connectivity is added, and the privacy policy and any
+required prominent disclosure must be updated at the same time.
 
 ## References
 

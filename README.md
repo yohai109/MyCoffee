@@ -126,6 +126,37 @@ in your IDE’s toolbar or run it directly from the terminal:
   .\gradlew.bat :server:run
   ```
 
+#### Server REST API
+
+The `server` module exposes JSON endpoints for coffee stock and brew records:
+
+- `GET /api/coffee`, `POST /api/coffee`
+- `GET /api/coffee/{id}`, `PUT /api/coffee/{id}`, `DELETE /api/coffee/{id}`
+- `GET /api/brews`, `POST /api/brews`
+- `GET /api/brews/{id}`, `PUT /api/brews/{id}`, `DELETE /api/brews/{id}`
+- `GET /api/export`, `POST /api/import`
+
+The server stores data in a local Room database. Configure it with environment
+variables:
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `MYCOFFEE_HOST` | `127.0.0.1` | Bind address |
+| `MYCOFFEE_PORT` | `8080` | Bind port |
+| `MYCOFFEE_DB_PATH` | `coffee-server.db` | SQLite database path |
+| `MYCOFFEE_API_TOKEN` | unset | Bearer token required by `/api` when set |
+| `MYCOFFEE_CORS_ORIGINS` | `http://localhost:5173,http://localhost:3000` | Comma-separated allowed origins |
+
+There is no default token. When `MYCOFFEE_API_TOKEN` is set, every `/api`
+request must send `Authorization: Bearer <token>`. When it is unset, the server
+only starts on a loopback address; binding to a public address without a token
+fails at startup. CORS origins are explicit, and wildcard origins are rejected.
+The server does not terminate TLS; when exposing it beyond loopback, put it
+behind a TLS-terminating reverse proxy.
+
+The Android, iOS, and desktop clients do not connect to this API. The Android app
+still declares no `INTERNET` permission and remains offline.
+
 ### Build and Run iOS Application
 
 To build and run the development version of the iOS app, use the run configuration from the run widget

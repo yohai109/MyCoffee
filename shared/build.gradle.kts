@@ -52,6 +52,7 @@ room {
 dependencies {
     add("kspCommonMainMetadata", libs.room.compiler)
     add("kspAndroid", libs.room.compiler)
+    add("kspJvm", libs.room.compiler)
     if (System.getProperty("os.name").startsWith("Mac")) {
         add("kspIosArm64", libs.room.compiler)
         add("kspIosSimulatorArm64", libs.room.compiler)

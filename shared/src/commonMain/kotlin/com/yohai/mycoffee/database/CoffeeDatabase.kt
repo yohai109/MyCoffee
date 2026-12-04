@@ -115,8 +115,14 @@ interface BrewDao {
     @Query("SELECT * FROM BrewRecord WHERE coffeeStockId = :coffeeStockId ORDER BY date DESC")
     fun getBrewsForCoffee(coffeeStockId: Long): Flow<List<BrewRecord>>
 
+    @Query("SELECT * FROM BrewRecord ORDER BY id")
+    suspend fun getAllBrewsOnce(): List<BrewRecord>
+
+    @Query("SELECT * FROM BrewRecord WHERE id = :id")
+    suspend fun getBrewById(id: Long): BrewRecord?
+
     @Insert
-    suspend fun insertBrew(brew: BrewRecord)
+    suspend fun insertBrew(brew: BrewRecord): Long
 
     @Update
     suspend fun updateBrew(brew: BrewRecord)
@@ -124,8 +130,14 @@ interface BrewDao {
     @Delete
     suspend fun deleteBrew(brew: BrewRecord)
 
+    @Query("DELETE FROM BrewRecord WHERE id = :id")
+    suspend fun deleteBrewById(id: Long)
+
     @Query("DELETE FROM BrewRecord WHERE coffeeStockId = :coffeeStockId")
     suspend fun deleteBrewsForCoffee(coffeeStockId: Long)
+
+    @Query("DELETE FROM BrewRecord")
+    suspend fun deleteAllBrews()
 }
 
 @Dao
@@ -133,14 +145,26 @@ interface CoffeeDao {
     @Query("SELECT * FROM CoffeeStock")
     fun getAllStock(): Flow<List<CoffeeStock>>
 
+    @Query("SELECT * FROM CoffeeStock ORDER BY id")
+    suspend fun getAllStockOnce(): List<CoffeeStock>
+
+    @Query("SELECT * FROM CoffeeStock WHERE id = :id")
+    suspend fun getStockById(id: Long): CoffeeStock?
+
     @Insert
-    suspend fun insertStock(stock: CoffeeStock)
+    suspend fun insertStock(stock: CoffeeStock): Long
 
     @Update
     suspend fun updateStock(stock: CoffeeStock)
 
     @Delete
     suspend fun deleteStock(stock: CoffeeStock)
+
+    @Query("DELETE FROM CoffeeStock WHERE id = :id")
+    suspend fun deleteStockById(id: Long)
+
+    @Query("DELETE FROM CoffeeStock")
+    suspend fun deleteAllStock()
 }
 
 @Dao
