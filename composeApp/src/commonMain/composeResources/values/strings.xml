@@ -107,8 +107,17 @@
     <string name="default_brew_method">Default Brew Method</string>
     <string name="method">Method</string>
     <string name="default_brew_recipe">Default Brew Recipe</string>
+    <string name="about">About</string>
+    <string name="version_name">Version %1$s</string>
+    <string name="version_name_with_code">Version %1$s (%2$s)</string>
+    <string name="open_source_licenses">Open-source licenses</string>
+    <string name="license_compose_multiplatform">Compose Multiplatform</string>
+    <string name="license_androidx">AndroidX, Room, and SQLite</string>
+    <string name="license_kotlin">Kotlin and kotlinx</string>
+    <string name="apache_license_2_0">Apache License 2.0</string>
     <string name="privacy">Privacy</string>
     <string name="privacy_policy">Privacy policy</string>
+    <string name="contact_support">Contact support</string>
     <string name="search_recipes">Search recipes</string>
     <string name="new_recipe">New recipe</string>
     <string name="copy">Copy</string>
