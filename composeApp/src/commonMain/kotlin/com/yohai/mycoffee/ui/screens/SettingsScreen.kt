@@ -30,6 +30,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import com.yohai.mycoffee.database.BrewMethod
 import com.yohai.mycoffee.database.CoffeeDatabase
@@ -47,6 +48,8 @@ import mycoffee.composeapp.generated.resources.grams
 import mycoffee.composeapp.generated.resources.light
 import mycoffee.composeapp.generated.resources.method
 import mycoffee.composeapp.generated.resources.ounces
+import mycoffee.composeapp.generated.resources.privacy
+import mycoffee.composeapp.generated.resources.privacy_policy
 import mycoffee.composeapp.generated.resources.same_as_system
 import mycoffee.composeapp.generated.resources.save
 import mycoffee.composeapp.generated.resources.size_grams
@@ -57,6 +60,9 @@ import mycoffee.composeapp.generated.resources.yield_grams
 import mycoffee.composeapp.generated.resources.yield_ounces
 import org.jetbrains.compose.resources.stringResource
 
+// Hosted from docs/privacy-policy.md by GitHub Pages.
+private const val PRIVACY_POLICY_URL = "https://yohai109.github.io/MyCoffee/privacy-policy.html"
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
@@ -65,6 +71,7 @@ fun SettingsScreen(
 ) {
     val currentSettings = settings
     val scope = rememberCoroutineScope()
+    val uriHandler = LocalUriHandler.current
     var useGrams by remember(currentSettings) { mutableStateOf(currentSettings.useGrams) }
     var defaultBagSize by remember(currentSettings) { mutableStateOf(formatMeasurement(currentSettings.defaultBagSize, currentSettings.useGrams)) }
     var darkTheme by remember(currentSettings) { mutableStateOf(currentSettings.darkMode) }
@@ -236,6 +243,16 @@ fun SettingsScreen(
                 supportingText = yieldError?.let { { Text(it) } },
                 modifier = Modifier.weight(1f),
             )
+        }
+
+        HorizontalDivider()
+
+        Text(stringResource(Res.string.privacy), style = MaterialTheme.typography.titleMedium)
+        TextButton(
+            onClick = { uriHandler.openUri(PRIVACY_POLICY_URL) },
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(stringResource(Res.string.privacy_policy), modifier = Modifier.fillMaxWidth())
         }
     }
 }
