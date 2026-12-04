@@ -5,6 +5,37 @@ plugins {
     alias(libs.plugins.composeCompiler)
 }
 
+fun gitOutput(vararg arguments: String): String? = runCatching {
+    providers.exec {
+        commandLine("git", *arguments)
+        isIgnoreExitValue = true
+    }.standardOutput.asText.get().trim().takeIf { it.isNotEmpty() }
+}.getOrNull()
+
+val versionCodeProperty = providers.gradleProperty("versionCode").orNull?.takeIf { it.isNotBlank() }
+val gitCommitCount = gitOutput("rev-list", "--count", "HEAD")?.toIntOrNull()
+val ciRunNumber = providers.environmentVariable("GITHUB_RUN_NUMBER").orNull?.toIntOrNull()
+val appVersionCode =
+    when {
+        versionCodeProperty != null ->
+            requireNotNull(versionCodeProperty.toIntOrNull()) {
+                "versionCode must be an integer, got '$versionCodeProperty'."
+            }
+        ciRunNumber != null -> ciRunNumber
+        gitCommitCount != null -> gitCommitCount
+        else -> 1
+    }
+require(appVersionCode in 1..2_100_000_000) {
+    "versionCode must be between 1 and 2100000000, got $appVersionCode."
+}
+
+val exactVersionTag = gitOutput("describe", "--tags", "--exact-match", "--match", "v[0-9]*")
+val appVersionName =
+    providers.gradleProperty("versionName").orNull?.takeIf { it.isNotBlank() }
+        ?: providers.environmentVariable("VERSION_NAME").orNull?.takeIf { it.isNotBlank() }
+        ?: exactVersionTag?.removePrefix("v")
+        ?: "0.0.0-dev"
+
 val keystorePropertiesFile = rootProject.file("keystore.properties")
 val keystoreProperties =
     Properties().apply {
@@ -70,8 +101,8 @@ android {
             libs.versions.android.targetSdk
                 .get()
                 .toInt()
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = appVersionCode
+        versionName = appVersionName
     }
     packaging {
         resources {
