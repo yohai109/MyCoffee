@@ -1,0 +1,1 @@
+First release. Track coffee bags and freshness, log brews with dose, yield and time, save brew recipes, and use the brew timer. Everything stays on your device: no account, ads, analytics, or cloud sync.
