@@ -10,8 +10,11 @@ import androidx.compose.ui.test.hasAnySibling
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isNotSelected
+import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.isSelected
+import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.junit4.ComposeTestRule
-import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -20,34 +23,50 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
-import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.rules.ActivityScenarioRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import org.junit.After
-import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.ExternalResource
 import org.junit.runner.RunWith
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 @RunWith(AndroidJUnit4::class)
 class EndToEndTest {
-    @get:Rule
-    val composeRule = createEmptyComposeRule()
+    @get:Rule(order = 0)
+    val cleanDatabase =
+        object : ExternalResource() {
+            override fun before() {
+                ApplicationProvider.getApplicationContext<Context>()
+                    .deleteDatabase(MainActivity.E2E_DATABASE_NAME)
+            }
 
-    private lateinit var scenario: ActivityScenario<MainActivity>
+            override fun after() {
+                ApplicationProvider.getApplicationContext<Context>()
+                    .deleteDatabase(MainActivity.E2E_DATABASE_NAME)
+            }
+        }
 
-    @Before
-    fun resetAppDatabase() {
-        val context = ApplicationProvider.getApplicationContext<Context>()
-        context.deleteDatabase(MainActivity.E2E_DATABASE_NAME)
-        scenario = ActivityScenario.launch(e2eIntent(context))
-        composeRule.waitForIdle()
-    }
+    @get:Rule(order = 1)
+    val composeRule: AndroidComposeTestRule<ActivityScenarioRule<MainActivity>, MainActivity> =
+        AndroidComposeTestRule(
+            ActivityScenarioRule(
+                Intent(ApplicationProvider.getApplicationContext(), MainActivity::class.java)
+                    .putExtra(MainActivity.EXTRA_DATABASE_NAME, MainActivity.E2E_DATABASE_NAME),
+            ),
+        ) { rule -> activityFrom(rule) }
 
-    @After
-    fun removeE2eDatabase() {
-        scenario.close()
-        ApplicationProvider.getApplicationContext<Context>().deleteDatabase(MainActivity.E2E_DATABASE_NAME)
+    private fun activityFrom(rule: ActivityScenarioRule<MainActivity>): MainActivity {
+        val latch = CountDownLatch(1)
+        var activity: MainActivity? = null
+        rule.scenario.onActivity {
+            activity = it
+            latch.countDown()
+        }
+        check(latch.await(30, TimeUnit.SECONDS)) { "MainActivity did not launch" }
+        return checkNotNull(activity)
     }
 
     @Test
@@ -113,14 +132,14 @@ class EndToEndTest {
     fun settingsPreferencePersistsAfterNavigationAndRelaunch() {
         composeRule.onAllNodesWithText("Settings").onFirst().performClick()
         composeRule.waitForText("App settings and preferences")
-        composeRule.onNode(hasAnySibling(hasText("Ounces"))).performClick()
+        composeRule.onNode(hasAnySibling(hasText("Ounces")) and isSelectable() and isNotSelected()).performClick()
         composeRule.onAllNodesWithText("Stock").onFirst().performClick()
         composeRule.waitForText("Your shelf is waiting")
-        scenario.recreate()
+        composeRule.activityRule.scenario.recreate()
         composeRule.waitForText("Your shelf is waiting")
         composeRule.onAllNodesWithText("Settings").onFirst().performClick()
         composeRule.waitForText("App settings and preferences")
-        composeRule.onNode(hasAnySibling(hasText("Ounces"))).assertIsSelected()
+        composeRule.onNode(hasAnySibling(hasText("Ounces")) and isSelectable() and isSelected()).assertIsSelected()
         composeRule.onNodeWithText("Size (oz)").assertIsDisplayed()
     }
 
@@ -142,9 +161,6 @@ class EndToEndTest {
         composeRule.waitForText("Start")
     }
 
-    private fun e2eIntent(context: Context): Intent = Intent(context, MainActivity::class.java)
-        .putExtra(MainActivity.EXTRA_DATABASE_NAME, MainActivity.E2E_DATABASE_NAME)
-
     private fun ComposeTestRule.waitForText(text: String) {
         waitUntil(30_000) { onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
         onNodeWithText(text).assertIsDisplayed()
@@ -157,7 +173,7 @@ class EndToEndTest {
     }
 
     private fun ComposeTestRule.pressBack() {
-        scenario.onActivity { activity ->
+        composeRule.activityRule.scenario.onActivity { activity ->
             activity.onBackPressedDispatcher.onBackPressed()
         }
         waitForIdle()
