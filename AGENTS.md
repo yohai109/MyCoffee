@@ -92,6 +92,7 @@ Organize imports in logical groups (no blank lines between groups):
 
 ### Composable Guidelines
 
+- One Compose component per file: a file defines a single top-level `@Composable` component and is named after it (`StockItem.kt` holds `StockItem`). Small private helpers used only by that component may stay in the file; shared non-UI helpers belong in their own file (see `MeasurementValidation.kt`). `@Preview` functions stay grouped in `Previews.kt`.
 - Use `@Composable` annotation for all UI functions
 - Mark experimental APIs with `@OptIn(ExperimentalMaterial3Api::class)` etc.
 - Prefer `remember` for stable values and `rememberSaveable` for state that survives process death
