@@ -6,7 +6,7 @@ import androidx.room.RoomDatabase
 
 class AndroidDatabaseFactory(
     private val context: Context,
-    private val databaseName: String = "coffee.db"
+    private val databaseName: String = "coffee.db",
 ) : DatabaseFactory {
     override fun createBuilder(): RoomDatabase.Builder<CoffeeDatabase> {
         val dbFile = context.getDatabasePath(databaseName)
