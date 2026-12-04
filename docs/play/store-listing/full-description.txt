@@ -1,0 +1,33 @@
+MyCoffee is a calm, local-first coffee inventory and brewing journal. Keep track of the bags on your shelf, remember what you brewed, and build a recipe book that fits the way you make coffee.
+
+YOUR COFFEE SHELF
+• Add each bag with its coffee name, roaster, bag size, and roast date.
+• Record optional origin, process, altitude, species, and tasting notes.
+• See which coffee is currently open, how fresh it is, and which bags are unopened or finished.
+• Finish a bag with an optional star rating; finished bags stay in their own section.
+• A quick shelf summary shows active, open, and unopened bags, plus average open time and rating.
+
+YOUR BREW JOURNAL
+• Log a brew against the coffee you used, with date, brew method, dose, yield, brew time, and notes.
+• Review recent brews and compact analytics: total brews, average dose, favorite method, and average ratio.
+• Edit or delete entries as your records change.
+
+RECIPES AND TIMER
+• Save recipes with method, dose, yield, water temperature, brew time, and notes.
+• Search, copy, edit, or delete recipes.
+• Use the built-in brew timer with common method presets or a custom duration.
+
+MADE FOR YOUR ROUTINE
+• Switch between grams and ounces, set a default bag size, and choose default brew method and recipe values.
+• Follow the system theme or pick light or dark mode.
+• Layouts adapt to phones and tablets.
+
+PRIVATE BY DEFAULT
+• No account, sign-in, ads, analytics, tracking, or crash reporting.
+• Your coffee, brew, recipe, and settings data stays in a local database on your device.
+• The Android app does not request the internet permission and has no cloud sync.
+• Android system backup may include the local database if you have backup enabled; the developer does not receive or access it.
+
+MyCoffee is for people who care about what is in the cup and want a simple record of it.
+
+Read the privacy policy: https://yohai109.github.io/MyCoffee/privacy-policy.html
