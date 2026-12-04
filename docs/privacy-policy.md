@@ -30,6 +30,18 @@ coffee shelf, keeping a brew journal, remembering recipes and settings, and
 calculating the summaries shown in the app. All processing happens locally on
 your device.
 
+## Timer notifications
+
+The Android brew timer can keep running while the app is in the background or
+the screen is locked. While it runs, MyCoffee uses an Android foreground service
+and a local notification showing the remaining time. When the timer finishes,
+the app posts a local completion notification. These notifications are generated
+on your device. Timer state and notification content are not sent anywhere, and
+the app still does not request the Android `INTERNET` permission.
+
+If you deny the Android notification permission, the timer still runs in the app,
+but Android will not show the running or completion notifications.
+
 ## No server transmission
 
 MyCoffee does not send your coffee, brew, recipe, or settings data to a server

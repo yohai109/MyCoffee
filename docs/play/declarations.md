@@ -12,10 +12,14 @@ privacy policy is in [`../privacy-policy.md`](../privacy-policy.md).
 
 ## Audit facts
 
-- `androidApp/src/main/AndroidManifest.xml` declares no permissions. The merged
-  debug manifest contains no `INTERNET` permission; its only added permission is
+- `androidApp/src/main/AndroidManifest.xml` declares only `POST_NOTIFICATIONS`,
+  `FOREGROUND_SERVICE`, and `FOREGROUND_SERVICE_SPECIAL_USE` for the local brew
+  timer. It declares no `INTERNET` permission. The merged debug manifest's only
+  other added permission is
   `com.yohai.mycoffee.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, an
   `androidx.core` internal signature permission.
+- The brew timer runs in a local foreground service and posts local
+  notifications. Its timer state and notification text do not leave the device.
 - The Android app has no network client. The separate `server` module is not
   packaged in or called by the Android app. The in-app privacy policy button
   hands a fixed URL to the platform browser; the app does not fetch it.

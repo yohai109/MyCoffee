@@ -61,8 +61,8 @@ The copy only describes shipped behavior:
   and [`../../privacy-policy.md`](../../privacy-policy.md).
 
 The description deliberately does not claim cloud sync, login, export/import,
-notifications, purchases, accounts, or iOS/desktop availability on this Play
-listing.
+purchases, accounts, or iOS/desktop availability on this Play listing. The brew
+timer keeps running with a local notification while the timer is active.
 
 ## Store assets
 

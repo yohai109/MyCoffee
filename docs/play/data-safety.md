@@ -9,9 +9,13 @@ requires Play Console access.
 
 ## Audit facts
 
-- The Android app declares no `INTERNET` permission and no other app
-  permissions in `androidApp/src/main/AndroidManifest.xml`. The merged debug
-  manifest also has no `INTERNET` permission.
+- The Android app declares no `INTERNET` permission. Its only permissions are
+  `POST_NOTIFICATIONS`, `FOREGROUND_SERVICE`, and
+  `FOREGROUND_SERVICE_SPECIAL_USE`, used by the local brew timer. The merged
+  debug manifest also has no `INTERNET` permission.
+- The brew timer uses a local foreground service and local notifications while
+  it runs. Timer state and notification content stay on the device; nothing is
+  transmitted.
 - The app's data lives in a local Room database in the `shared` module. No app
   code calls a network API, and the separate `server` module is not packaged in
   or called by the Android app.
