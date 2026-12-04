@@ -102,7 +102,10 @@ jobs:
           api-level: 34
           target: google_apis
           arch: x86_64
+          profile: pixel_6
           disable-animations: true
+          disable-spellchecker: true
+          enable-hw-keyboard: true
           script: |
             set +e
             ./gradlew :androidApp:connectedDebugAndroidTest

@@ -13,6 +13,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isNotSelected
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
@@ -22,7 +23,6 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
@@ -175,8 +175,16 @@ class EndToEndTest {
         try {
             waitUntil(30_000) { onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty() }
         } catch (error: androidx.compose.ui.test.ComposeTimeoutException) {
-            println("E2E_NODE_TIMEOUT $matcher\n" + onRoot().printToString(maxDepth = 16))
+            println("E2E_NODE_TIMEOUT $matcher")
+            printTree()
             throw error
+        }
+    }
+
+    private fun ComposeTestRule.printTree() {
+        val roots = onAllNodes(isRoot())
+        repeat(roots.fetchSemanticsNodes().size) { index ->
+            println(roots[index].printToString(maxDepth = 16))
         }
     }
 
@@ -189,7 +197,8 @@ class EndToEndTest {
         try {
             waitUntil(30_000) { onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
         } catch (error: androidx.compose.ui.test.ComposeTimeoutException) {
-            println("E2E_TEXT_TIMEOUT $text\n" + onRoot().printToString(maxDepth = 16))
+            println("E2E_TEXT_TIMEOUT $text")
+            printTree()
             throw error
         }
         onNodeWithText(text).assertIsDisplayed()
